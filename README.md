@@ -11,7 +11,7 @@ mistake never comes back.
 ## Install
 
 ```bash
-git clone https://github.com/aljaz13223/claude-video-editor ~/.claude/skills/claude-video-editor
+git clone https://github.com/Visionclipstudio/claude-video-editor ~/.claude/skills/claude-video-editor
 pip install -r ~/.claude/skills/claude-video-editor/requirements.txt
 ```
 Needs **ffmpeg** on PATH and **Node 22+** (graphics render with [HyperFrames](https://github.com/heygen-com/hyperframes) via `npx`).
