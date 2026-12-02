@@ -63,6 +63,7 @@ def main():
         if c in ("build", "all"): p.add_argument("--reuse-video", action="store_true")
     p = sp.add_parser("transcribe"); p.add_argument("project"); p.add_argument("files", nargs="*"); p.add_argument("--all", action="store_true")
     p.add_argument("--lang", default=None); p.add_argument("--model", default="large-v3"); p.add_argument("--batch", type=int, default=0); p.add_argument("--force", action="store_true")
+    p = sp.add_parser("board"); p.add_argument("projects", nargs="+"); p.add_argument("--out", default=None)
     sp.add_parser("styles"); p = sp.add_parser("gallery"); p.add_argument("out", nargs="?", default="styles.html")
     p = sp.add_parser("plan"); p.add_argument("words"); p.add_argument("out"); p.add_argument("--title", default="Edit plan")
     a = ap.parse_args()
@@ -71,6 +72,9 @@ def main():
     if a.cmd == "plan":
         from cve.planner import run; return run(a.words, a.out, a.title)
     from cve import styles as S
+    if a.cmd == "board":
+        from cve.board import run as board_run
+        return print(board_run(a.projects, a.out))
     if a.cmd == "styles": return S.print_styles()
     if a.cmd == "gallery": return S.gallery(a.out)
     if a.cmd == "verify": return cmd_verify(a)

@@ -14,10 +14,10 @@ DEFAULTS = {
         "tagline": "THE PODCAST",
         "end_line": "Full conversation on",
         "logo": "logo.svg",           # relative to the project folder; falls back to templates/logo.svg
-        "bg": "#0b1520",              # dark background
-        "accent": "#1fb8b4",          # titles, bars, rings
-        "highlight": "#3ddc5a",       # active caption word
-        "accent_b": "#33d6cc",        # accent for the cinematic (B) look
+        "bg": "#111214",              # dark background
+        "accent": "#ffcc33",          # titles, bars, rings
+        "highlight": "#ffcc33",       # active caption word
+        "accent_b": "#ffcc33",        # accent for the cinematic (B) look
     },
     "music": {"speech_db": -15.0, "gap_db": -9.0, "end_db": -6.0},
     "end_card_seconds": 1.8,

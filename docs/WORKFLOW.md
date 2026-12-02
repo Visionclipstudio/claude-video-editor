@@ -11,7 +11,7 @@
 | 2 Plan | `video-brief` | `plan.md`: time · spoken · on screen · zoom · sound | nothing is built until the plan is approved |
 | 3 Stills | `edit-review` | 4–6 frames at graphic/zoom/cut times | look before rendering |
 | 4 Preview | — | one format, 540p, one version; all notes in one round | one cheap render |
-| 5 Final | `edit-review`, `work-log`, `github-sync` | all formats, −14 LUFS; notes → measurable rules; day log; generic code to git | re-render only what changed |
+| 5 Final | `edit-review`, `board` | all formats, −14 LUFS; review board notes → measurable rules | re-render only what changed |
 
 ## Sound profiles
 `story-loop` (one emotion per section, −21 dB under speech, music break before the key line) ·
@@ -23,14 +23,7 @@ Speaker on camera whenever they talk. Zoom only on emotional/key lines (1.14–1
 Nothing waits empty, but no zoom on every sentence.
 
 ## Keep it lean
-- Session start: read the project's `STANJE.md` and the top of the day log only.
+- Session start: read the project's `EDITING-RULES.md` and its status notes only.
 - Cheaper model for mechanical steps, strongest model for plan and review.
-- Few installed skills — every installed skill description is loaded into every session.
 - Paid AI generation only after storyboard + price + explicit yes.
 
-## Day log
-`work-log/scripts/log.py "what was done" --proj <project> --out <result>` → `00-SISTEM/dnevnik/YYYY-MM/YYYY-MM-DD.md`,
-`<project>/LOG.md`, one-line index in `00-SISTEM/DNEVNIK.md`. `--today`, `--day`, `--week`, `--find`.
-
-## Publishing
-`github-sync/scripts/sync.py` copies only whitelisted generic paths, blocks secrets and private names, then commits and pushes.

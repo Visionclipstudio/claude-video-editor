@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review board</title>
+<style>
+  :root { --bg:#0f1114; --panel:#171a1f; --line:#262b33; --text:#e8ebef; --muted:#8a93a0; --accent:#ffcc4d; --red:#ff4d4d; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  body { background:var(--bg); color:var(--text); font:14px/1.4 system-ui, -apple-system, Segoe UI, sans-serif; height:100vh; display:grid; grid-template-columns:280px 1fr 340px; }
+  aside, section { min-height:0; overflow:auto; }
+  aside.list { border-right:1px solid var(--line); background:var(--panel); padding:12px; }
+  aside.notes { border-left:1px solid var(--line); background:var(--panel); padding:12px; display:flex; flex-direction:column; gap:10px; }
+  h1 { font-size:15px; margin-bottom:4px; } h2 { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin:14px 0 6px; }
+  .muted { color:var(--muted); font-size:12px; }
+  .item { display:flex; gap:8px; align-items:center; padding:6px; border-radius:8px; cursor:pointer; border:1px solid transparent; }
+  .item:hover { background:#1d2128; } .item.on { border-color:var(--accent); background:#1f2329; }
+  .item video { width:44px; height:78px; object-fit:cover; border-radius:4px; background:#000; pointer-events:none; }
+  .item .t { font-size:13px; } .item .s { font-size:11px; color:var(--muted); }
+  .badge { display:inline-block; font-size:10px; padding:1px 6px; border-radius:99px; background:#2a2f37; color:var(--muted); margin-left:4px; }
+  .badge.n { background:var(--red); color:#fff; }
+  .wip { opacity:.55; cursor:default; }
+  section.main { display:flex; flex-direction:column; align-items:center; padding:14px; gap:10px; }
+  .top { width:100%; display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+  .top .ttl { font-weight:600; } .spacer { flex:1; }
+  select, button, textarea { font:inherit; color:var(--text); background:#20242b; border:1px solid var(--line); border-radius:8px; padding:6px 10px; }
+  button { cursor:pointer; } button.primary { background:var(--accent); color:#111; border-color:var(--accent); font-weight:600; }
+  .stage { position:relative; height:calc(100vh - 150px); aspect-ratio:9/16; background:#000; border-radius:10px; overflow:hidden; }
+  .stage.r45 { aspect-ratio:4/5; } .stage.r169 { aspect-ratio:16/9; height:auto; width:min(100%, 960px); }
+  .stage video { width:100%; height:100%; object-fit:contain; display:block; }
+  .stage canvas { position:absolute; inset:0; width:100%; height:100%; cursor:crosshair; }
+  .hint { font-size:12px; color:var(--muted); }
+  .note { border:1px solid var(--line); border-radius:8px; padding:8px; font-size:13px; cursor:pointer; }
+  .note:hover { border-color:var(--accent); }
+  .note .h { font-size:11px; color:var(--muted); display:flex; justify-content:space-between; }
+  .note .x { color:var(--muted); cursor:pointer; }
+  textarea { width:100%; min-height:64px; resize:vertical; }
+  .row { display:flex; gap:8px; } .row > * { flex:1; }
+  .empty { color:var(--muted); font-size:13px; padding:20px 0; }
+</style>
+</head>
+<body>
+<aside class="list">
+  <h1>Review board</h1>
+  <div class="muted">Generated __WHEN__ · <label><input type="checkbox" id="auto"> auto-refresh 60 s</label></div>
+  <div id="list"></div>
+</aside>
+
+<section class="main">
+  <div class="top">
+    <span class="ttl" id="ttl">Pick a video</span>
+    <select id="variant"></select>
+    <span class="spacer"></span>
+    <span class="hint">Pause, then drag on the frame to circle a spot, write the note.</span>
+  </div>
+  <div class="stage" id="stage">
+    <video id="vid" controls playsinline></video>
+    <canvas id="cv"></canvas>
+  </div>
+  <div class="row" style="width:min(100%,720px)">
+    <textarea id="txt" placeholder="What should change here? (Enter = save, Shift+Enter = new line)"></textarea>
+  </div>
+  <div class="row" style="width:min(100%,720px)">
+    <button class="primary" id="save">Save note</button>
+    <button id="clear">Clear circle</button>
+  </div>
+</section>
+
+<aside class="notes">
+  <h1>Notes <span class="badge" id="count">0</span></h1>
+  <div class="row"><button class="primary" id="copy">Copy all for Claude</button><button id="dl">Download .json</button></div>
+  <div class="muted">Paste the copied text into Claude. Notes stay in this browser until you clear them.</div>
+  <div id="notes"></div>
+  <button id="wipe">Clear all notes</button>
+</aside>
+
+<script>
+const DATA = __DATA__;   // [{project, id, name, variants:{label:{src, ratio}}, status}]
+const KEY = "cve-board-notes::" + (DATA.map(d => d.project).filter((v,i,a)=>a.indexOf(v)===i).join("+"));
+let notes = []; try { notes = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) {}
+const $ = id => document.getElementById(id);
+const vid = $("vid"), cv = $("cv"), ctx = cv.getContext("2d"), stage = $("stage");
+let cur = null, curVar = null, circle = null, drag = null;
+const fmt = t => { const m = Math.floor(t / 60), s = (t - m * 60).toFixed(2).padStart(5, "0"); return m + ":" + s; };
+const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(notes)); } catch (e) {} };
+
+function renderList() {
+  const box = $("list"); box.innerHTML = "";
+  const byP = {}; DATA.forEach(d => (byP[d.project] = byP[d.project] || []).push(d));
+  for (const [p, items] of Object.entries(byP)) {
+    const h = document.createElement("h2"); h.textContent = p; box.appendChild(h);
+    for (const d of items) {
+      const el = document.createElement("div"); const ready = Object.keys(d.variants).length > 0;
+      el.className = "item" + (ready ? "" : " wip") + (cur === d ? " on" : "");
+      const n = notes.filter(x => x.project === d.project && x.id === d.id).length;
+      const first = ready ? d.variants[Object.keys(d.variants)[0]].src : "";
+      el.innerHTML = (ready ? `<video src="${first}#t=1" muted preload="metadata"></video>` : `<div style="width:44px;height:78px;border-radius:4px;background:#222"></div>`) +
+        `<div><div class="t">${d.id} ${d.name || ""}${n ? `<span class="badge n">${n}</span>` : ""}</div><div class="s">${ready ? Object.keys(d.variants).length + " version(s)" : (d.status || "in progress")}</div></div>`;
+      if (ready) el.onclick = () => open(d);
+      box.appendChild(el);
+    }
+  }
+}
+
+function open(d, label) {
+  cur = d; const sel = $("variant"); sel.innerHTML = "";
+  Object.keys(d.variants).forEach(k => { const o = document.createElement("option"); o.value = o.textContent = k; sel.appendChild(o); });
+  curVar = label || Object.keys(d.variants)[0]; sel.value = curVar; setVariant(); $("ttl").textContent = `${d.project} · ${d.id} ${d.name || ""}`; renderList(); renderNotes();
+}
+function setVariant() {
+  curVar = $("variant").value; const v = cur.variants[curVar];
+  stage.className = "stage" + (v.ratio === "4x5" ? " r45" : v.ratio === "16x9" ? " r169" : "");
+  vid.src = v.src; circle = null; draw();
+}
+$("variant").onchange = setVariant;
+
+function size() { const r = cv.getBoundingClientRect(); cv.width = r.width * devicePixelRatio; cv.height = r.height * devicePixelRatio; draw(); }
+function draw(extra) {
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  const W = cv.width, H = cv.height, list = [];
+  if (cur) notes.filter(n => n.project === cur.project && n.id === cur.id && n.variant === curVar && n.circle && Math.abs(n.t - vid.currentTime) < 0.6).forEach(n => list.push([n.circle, "rgba(255,204,77,.9)"]));
+  if (circle) list.push([circle, "#ff4d4d"]);
+  for (const [c, col] of list) { ctx.strokeStyle = col; ctx.lineWidth = 4 * devicePixelRatio; ctx.beginPath(); ctx.ellipse(c.x * W, c.y * H, Math.max(4, c.rx * W), Math.max(4, c.ry * H), 0, 0, Math.PI * 2); ctx.stroke(); }
+}
+window.addEventListener("resize", size); vid.addEventListener("loadedmetadata", size); vid.addEventListener("timeupdate", () => draw());
+const rel = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height }; };
+cv.addEventListener("pointerdown", e => { if (!cur) return; vid.pause(); drag = rel(e); circle = { x: drag.x, y: drag.y, rx: 0, ry: 0 }; cv.setPointerCapture(e.pointerId); });
+cv.addEventListener("pointermove", e => { if (!drag) return; const p = rel(e); circle = { x: (drag.x + p.x) / 2, y: (drag.y + p.y) / 2, rx: Math.abs(p.x - drag.x) / 2, ry: Math.abs(p.y - drag.y) / 2 }; draw(); });
+cv.addEventListener("pointerup", () => { drag = null; if (circle && circle.rx < 0.01 && circle.ry < 0.01) circle = { x: circle.x, y: circle.y, rx: 0.05, ry: 0.03 }; draw(); $("txt").focus(); });
+// click without drag on the video area toggles play only when no circle is wanted: use the controls bar for that
+
+function where(c) {
+  if (!c) return "";
+  const hz = c.x < 0.34 ? "left" : c.x > 0.66 ? "right" : "centre", vt = c.y < 0.34 ? "top" : c.y > 0.66 ? "bottom" : "middle";
+  return ` [circle ${vt}-${hz}: x ${Math.round(c.x * 100)}% y ${Math.round(c.y * 100)}%, size ${Math.round(c.rx * 200)}×${Math.round(c.ry * 200)}%]`;
+}
+function save() {
+  const text = $("txt").value.trim(); if (!cur || (!text && !circle)) return;
+  notes.push({ project: cur.project, id: cur.id, name: cur.name || "", variant: curVar, t: +vid.currentTime.toFixed(2), circle, text, at: new Date().toISOString() });
+  persist(); $("txt").value = ""; circle = null; draw(); renderNotes(); renderList();
+}
+$("save").onclick = save; $("clear").onclick = () => { circle = null; draw(); };
+$("txt").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); save(); } });
+
+const line = n => `${n.project} · ${n.id}${n.name ? " " + n.name : ""} (${n.variant}) @ ${fmt(n.t)}${where(n.circle)}: ${n.text}`;
+function renderNotes() {
+  const box = $("notes"); box.innerHTML = ""; $("count").textContent = notes.length;
+  if (!notes.length) { box.innerHTML = `<div class="empty">No notes yet.</div>`; return; }
+  notes.forEach((n, i) => {
+    const el = document.createElement("div"); el.className = "note";
+    el.innerHTML = `<div class="h"><span>${n.project} · ${n.id} · ${n.variant} · ${fmt(n.t)}</span><span class="x" title="delete">✕</span></div><div>${(n.text || "(circle only)").replace(/</g, "&lt;")}</div>`;
+    el.onclick = ev => {
+      if (ev.target.classList.contains("x")) { notes.splice(i, 1); persist(); renderNotes(); renderList(); draw(); return; }
+      const d = DATA.find(x => x.project === n.project && x.id === n.id); if (!d) return;
+      open(d, n.variant); vid.addEventListener("loadedmetadata", () => { vid.currentTime = n.t; vid.pause(); }, { once: true });
+    };
+    box.appendChild(el);
+  });
+}
+$("copy").onclick = async () => { const t = notes.map(line).join("\n"); try { await navigator.clipboard.writeText(t); $("copy").textContent = "Copied ✓"; } catch (e) { prompt("Copy:", t); } setTimeout(() => $("copy").textContent = "Copy all for Claude", 1500); };
+$("dl").onclick = () => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(notes, null, 1)], { type: "application/json" })); a.download = "review-notes.json"; a.click(); };
+$("wipe").onclick = () => { if (confirm("Delete all notes?")) { notes = []; persist(); renderNotes(); renderList(); draw(); } };
+
+let timer = null; const auto = $("auto");
+try { auto.checked = localStorage.getItem(KEY + "::auto") === "1"; } catch (e) {}
+const arm = () => { clearInterval(timer); if (auto.checked) timer = setInterval(() => { if (vid.paused && !$("txt").value) location.reload(); }, 60000); try { localStorage.setItem(KEY + "::auto", auto.checked ? "1" : "0"); } catch (e) {} };
+auto.onchange = arm; arm();
+
+renderList(); renderNotes(); size();
+const firstReady = DATA.find(d => Object.keys(d.variants).length); if (firstReady) open(firstReady);
+</script>
+</body>
+</html>

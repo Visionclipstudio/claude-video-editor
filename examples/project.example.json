@@ -9,13 +9,13 @@
   "final_dir": "final",
   "brand": {
     "name": "mypodcast.com",
-    "tagline": "THE PODCAST WITH JANE HOST",
+    "tagline": "THE PODCAST",
     "end_line": "Full conversation on",
     "logo": "logo.svg",
-    "bg": "#0b1520",
-    "accent": "#1fb8b4",
-    "highlight": "#3ddc5a",
-    "accent_b": "#33d6cc"
+    "bg": "#111214",
+    "accent": "#ffcc33",
+    "highlight": "#ffcc33",
+    "accent_b": "#ffcc33"
   },
   "music": {
     "speech_db": -15,

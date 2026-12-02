@@ -1,160 +1,94 @@
 # claude-video-editor
 
-**Turn long podcast episodes into finished, on-brand short-form videos — with Claude as the editor.**
+**One Claude skill that edits your videos end to end.** Drop it into your skills folder, give Claude raw footage, and
+it cuts, captions, designs the graphics, adds B-roll and sound, checks its own work and hands you finished files in
+9:16, 4:5 and 16:9 - podcast shorts, talking-head reels, YouTube edits, launch videos and explainers.
 
-claude-video-editor is a small, scriptable editing system built to be driven by [Claude](https://claude.com/claude-code)
-(or by you from the command line). It takes raw episodes, cuts the strongest moments on word boundaries, reframes
-them around the speaker, adds animated captions, motion graphics and ducked music, renders every short in several
-formats, and gives you an editor-style **review timeline** where you leave time-stamped notes for the next revision.
-
-It grew out of a real production workflow (a weekly interview podcast and client work) and encodes the rules that
-came out of many rounds of feedback — see [`docs/EDITING-RULES.md`](docs/EDITING-RULES.md).
-
-## What you get
-
-| Step | Command | What happens |
-|---|---|---|
-| Transcribe | `cve transcribe <proj> --all` | faster-whisper `large-v3`, word-level timestamps, any language |
-| Cut | `cve cut <proj>` | segments snapped to word boundaries, 1280x720/30 fps, loudness-normalised |
-| Reframe | `cve crop <proj>` | shot-cut detection + face tracking with a dead-zone camera → smooth 4:5 crop |
-| Build | `cve build <proj>` | HyperFrames compositions for every look and format |
-| Music | `cve music <proj>` | picks the part of your track that builds, ducks it under speech (-15 dB), lifts it in pauses |
-| Render | `cve render <proj>` | headless-Chrome render, -14 LUFS master, previews |
-| Review | `cve timeline <proj>` | `timeline.html`: preview + tracks + notes you paste back to Claude |
-| Verify | `cve verify <proj>` | re-transcribes every clip and diffs it against the captions |
-| Plan | `cve plan words.json out.html` | scene planner for talking-head reels (captions / UI / half / full screen) |
-| Styles | `cve styles` / `cve gallery` | list the edit styles / open the picker page with reference images |
-
-`cve all <proj>` runs cut → crop → build → music → render → timeline.
-
-## Workflow (brief → plan → preview → final)
-
-Every job starts with a one-screen **brief** (format, graphics theme, sound profile, zoom/b-roll) and an approved
-**edit plan** before anything renders — see [`docs/WORKFLOW.md`](docs/WORKFLOW.md) and the skills
-[`video-brief`](skills/video-brief), [`work-log`](skills/work-log) (day-by-day log of all work) and
-[`github-sync`](skills/github-sync) (publish generic code with a secret/private-name scan).
-
-| Skill | What it does |
-|---|---|
-| [`motion-inserts`](skills/motion-inserts) | graphs, counting numbers, steps, before/after, quotes, timelines, checklists **inside** a talking-head video — full, half-screen (speaker stays visible) or picture-in-picture; JSON spec → HyperFrames → overlaid in sync |
-| [`hooks-and-story`](skills/hooks-and-story) | clip choice, 4 S hook test, triple hook, announce → face / describe → show |
-| [`sound-profiles`](skills/sound-profiles) | story-loop / energy / no music / tonal; levels, music breaks, −14 LUFS |
-| [`quality-check`](skills/quality-check) | stills, captions = speech, rules, `motion_check.py` (still time, flashes), strict 1–10 score |
-| [`style-training`](skills/style-training) | train a whole style from 10–20 references into a skill + reference library |
-| [`ad-creative`](skills/ad-creative) | paid-social creatives: lead-in, barbell, testing order |
-| [`edit-in-six-jobs`](skills/edit-in-six-jobs) | the core method: cut → beat map → look → motion → B-roll/effects/sound → check, each approved before the next (never one "edit my video" prompt) |
-| [`saas-launch-motion`](skills/saas-launch-motion) | 30 s SaaS / product launch videos from Figma SVGs (storyboard first, measurable motion rules, 60 fps + vertical) and how to find and pitch these jobs on Upwork |
-| [`vox-explainer`](skills/vox-explainer) | Vox-style explainers: one question, paper/collage look, highlighter, self-drawing diagrams, eye-trace transitions, timing budget for revisions |
-| [`listing-reel`](skills/listing-reel) | graphics **behind** the speaker (per-frame cut-out): maps, charts, counters, measured lines, chips - real-estate and tour reels |
-| [`tracked-3d-edits`](skills/tracked-3d-edits) | MrBeast-style 3D text, environments and tracked graphics in real footage with Blender camera tracking and masks (no AI frames) |
-| [`ai-broll`](skills/ai-broll) | AI B-roll through fal.ai (pay per use): spots proposed from the transcript, one test first, cost log, edit rules so it never looks "AI" |
-| [`video-tools-pro`](skills/video-tools-pro) | when to use video-use, earshot (SFX), BiRefNet, SAM 2, Depth Anything, Manim, Blender MCP, huashu-motion, video-director QA, explainroo - official repos only |
-
-### Styles — pick how Claude edits your video
-
-Every edit style is a folder in [`styles/`](styles/) with a reference image, a description and its own template.
-Run `python cve.py gallery` to open a picker page, or just ask Claude *"show me the styles"*.
-
-| | Style | Looks like | Best for |
-|---|---|---|---|
-| <img src="styles/clean-podcast/preview.jpg" width="150"> | **Clean Podcast** `clean-podcast` | brand bands, two-line hook, face-tracked panel, karaoke captions, lower-half cards, logo strip | interview podcasts, advice, compilations |
-| <img src="styles/cinema-bars/preview.jpg" width="150"> | **Cinema Bars** `cinema-bars` | black bars, one-line title with accent words, 4:3 video with slow push-in, clean white captions | emotional or thoughtful moments, quotes |
-| <img src="styles/cinema-bars-fullframe/preview.jpg" width="150"> | **Cinema Bars + Full-frame Graphics** `cinema-bars-fullframe` | Cinema Bars plus big kinetic graphics inside the frame over the blurred shot | compilations, key numbers and named ideas |
-| <img src="styles/one-word/preview.jpg" width="150"> | **One Word** `one-word` | dark letterbox, full 16:9 shot, one huge word at a time filled with a moving blue texture | punchy statements, big-name podcast clips |
-| <img src="styles/one-word-minimal/preview.jpg" width="150"> | **One Word Minimal** `one-word-minimal` | dark letterbox, one small clean white word at a time | calm, emotional talks; trending sound added in the app |
-| <img src="styles/mono-emphasis/preview.jpg" width="150"> | **Mono Emphasis** `mono-emphasis` | black & white shot, short phrases, the key word big and heavy | celebrity / expert interviews, advice with numbers |
-| <img src="styles/sepia-hype/preview.jpg" width="150"> | **Sepia Hype** `sepia-hype` | black letterbox, warm sepia film grade, grain, light leak, bold word pops, flash on cuts | sports and hype edits cut to a beat |
-| <img src="styles/editorial-depth/preview.jpg" width="150"> | **Editorial Depth** `editorial-depth` | speaker auto cut out — magazine typography (didone caps, red script, italic serif) behind and in front of the head, following it | wisdom / philosophy clips, premium channels |
-
-Every style renders in **9:16** and, where supported, **4:5** (1080x1350) — Instagram and Facebook crop 9:16 to 4:5
-in the feed, which hides titles and logos; the 4:5 versions keep everything in frame.
-
-**Make your own:** send Claude a screenshot of an edit you like — the `style-from-reference` skill analyses it and
-builds a new style folder (layout, type, colours, motion), renders a preview next to your reference and iterates.
-Your styles live in `<project>/styles/` and show up in the gallery next to the built-in ones. Pull requests with new
-styles are welcome.
-
-
-## Takeframe — desktop AI editor (new)
-
-[`takeframe/`](takeframe/) is a desktop video editor (Electron) where Claude builds the whole edit with these rules and skills,
-and you fine-tune it on a real multi-track timeline. Select any clip and ask Claude to change only that part.
-Local speech enhancement (DeepFilterNet3), voice/music separation (Demucs), Whisper transcripts, a music generator that
-never repeats a style, and one-click export to MP4 in every social format, MP3, music-only, speech-only, SRT/VTT/TXT.
-See [`takeframe/README.md`](takeframe/README.md).
-
-**AI Editor mode** (`START-AI-EDITOR.bat`): just a preview, a box where you write what you want, and the timeline - you
-watch Claude build the reel live. It runs through **Claude Code** (Agent SDK) on your Claude subscription, so it sees
-all your skills and `CLAUDE.md`; no API key needed. The timeline commands are exposed to Claude as an in-process MCP server.
+You keep the taste and the final OK: a **review board** shows every video Claude is working on, you circle a spot on
+the frame, write a note, paste it back - and Claude fixes exactly that, then turns your note into a rule so the same
+mistake never comes back.
 
 ## Install
 
-Requirements: Python 3.10+ (MediaPipe for the speaker cut-out in `editorial-depth`), Node 18+ (for `npx hyperframes`), ffmpeg on `PATH`, optionally an NVIDIA GPU for fast transcription.
+```bash
+git clone https://github.com/aljaz13223/claude-video-editor ~/.claude/skills/claude-video-editor
+pip install -r ~/.claude/skills/claude-video-editor/requirements.txt
+```
+Needs **ffmpeg** on PATH and **Node 22+** (graphics render with [HyperFrames](https://github.com/heygen-com/hyperframes) via `npx`).
+Windows: clone into `%USERPROFILE%\.claude\skills\claude-video-editor`.
+
+Then just ask Claude: *"Edit these episodes in raw/ into 10 shorts"*, *"Make a 30 s launch video for my app"*,
+*"Turn this clip into a Vox-style explainer"*. The skill ([`SKILL.md`](SKILL.md)) takes it from there.
+
+## How it works: six jobs, never one prompt
+
+"Cut my mistakes, add graphics, add sound, make it look good" in one prompt is six jobs at once - the result looks
+cheap and you can't tell which job failed. Claude does them one by one and stops for your OK after each:
+
+| | Job | What happens |
+|---|---|---|
+| 1 | **Cut** | A/V sync, word-level transcript (Whisper), keeps the last clean take, removes pauses |
+| 2 | **Beat map** | a graphic only where a number, a list or something visible is said (~25 % of the time) |
+| 3 | **Look** | one design system from your references/brand, three test stills first |
+| 4 | **Motion** | stills of every graphic → one animated → the rest (HyperFrames + GSAP) |
+| 5 | **B-roll, effects, sound** | real footage first, AI B-roll last, SFX only on graphics, music ducked, -14 LUFS |
+| 6 | **Check** | Claude looks at real frames (motion pass, speaker pass) and fixes only what is broken |
+
+## Review board
 
 ```bash
-git clone https://github.com/<you>/claude-video-editor
-cd claude-video-editor
-pip install -r requirements.txt
-python cve.py init ../my-show          # creates raw/ transcripts/ music/ final/ + example config
+python cve.py board my-show other-show     # -> review-board.html
 ```
+Every video in progress, across projects, in one page. Pause, **drag a circle** on the frame, write what to change.
+"Copy all for Claude" gives lines like:
 
-Rendering uses [HyperFrames](https://github.com/heygen-com/hyperframes) through `npx` (downloaded on first use, together
-with a headless Chrome). Offline / locked-down machines: put `gsap.min.js` in `vendor/` (from `npm i gsap`) and set
-`PRODUCER_HEADLESS_SHELL_PATH` to an existing `chrome-headless-shell`.
-
-## Quick start
-
-1. Copy episodes into `my-show/raw/` and run `python cve.py transcribe ../my-show --all`.
-2. Set your brand in `my-show/project.json` (name, tagline, colours, `logo.svg`, host name, language).
-3. Describe the shorts in `my-show/shorts.json` — or ask Claude to find the moments (see `skills/podcast-to-shorts`).
-4. `python cve.py all ../my-show`
-5. Open `my-show/timeline.html`, add notes where something is off, click **Copy notes**, paste them to Claude.
-
-### shorts.json
-
-```json
-{
-  "id": "s01", "name": "biggest-paradox",
-  "hook": ["THE BIGGEST PARADOX", "OF OUR TIME"],
-  "btitle": "The biggest *PARADOX* of our *TIME.*",
-  "who": "Dr. Guest Name", "role": "anthropologist",
-  "segs": [["episode-12", 1564.3, 1604.4]],
-  "txt": ["Corrected caption text, exactly as spoken."],
-  "gfx": [["paradox", "THE BIGGEST PARADOX", ""], ["epidemic", "WHO", "declared an epidemic of loneliness"]],
-  "music": "calm-piano.mp3", "cx": [840], "styles": ["clean-podcast", "cinema-bars"]
-}
 ```
+my-show · s03 hook (clean-podcast 9:16) @ 0:07.40 [circle top-right: x 78% y 22%, size 20×12%]: logo too big
+```
+Claude renders several videos at once; tick auto-refresh and new versions appear as they finish. Notes stay in your browser.
 
-* `segs`: `[episode-key, start, end]` (+ `who`, `role` per segment for compilations, with `"comp": true`).
-* `txt`: corrected captions per segment — timings come from the transcript, wording from you.
-* `gfx`: `[trigger word, title, subtitle]` — the card appears when the trigger word is spoken.
-* `cx`: horizontal centre (0–1280) of the person to follow when several faces are in shot.
-* `styles`: which styles to render this short in (default: `styles` in `project.json`).
-* `music`: a file in `music/`, or `"none"` for speech only (add a trending sound in the Instagram / TikTok app — better reach, no rights problems).
-* `*word*` in `btitle` = accent colour in the Cinema Bars styles.
+## Styles
 
-## Using it with Claude
+Every edit style is a folder in [`styles/`](styles/) with a preview, a description and its own template.
+`python cve.py gallery` opens a picker, or ask Claude *"show me the styles"*.
 
-The repo is built to be operated by an agent. `CLAUDE.md` is the operating guide (pipeline, verification loop,
-feedback loop) and `skills/` contains ready-to-install Claude skills:
+| | Style | Looks like | Best for |
+|---|---|---|---|
+| <img src="styles/clean-podcast/preview.jpg" width="150"> | **Clean Podcast** `clean-podcast` | calm bands in your colours, two-line hook, face-tracked panel, karaoke captions, lower-half cards | interview podcasts, advice |
+| <img src="styles/cinema-bars/preview.jpg" width="150"> | **Cinema Bars** `cinema-bars` | black bars, one-line title with accent words, 4:3 video with slow push-in, clean white captions | emotional or thoughtful moments, quotes |
+| <img src="styles/cinema-bars-fullframe/preview.jpg" width="150"> | **Cinema Bars + Full-frame Graphics** `cinema-bars-fullframe` | Cinema Bars plus big kinetic graphics over the blurred shot | compilations, key numbers and named ideas |
+| <img src="styles/one-word/preview.jpg" width="150"> | **One Word** `one-word` | dark letterbox, one huge word at a time with a moving texture | punchy statements |
+| <img src="styles/one-word-minimal/preview.jpg" width="150"> | **One Word Minimal** `one-word-minimal` | dark letterbox, one small clean white word at a time | calm, emotional talks |
+| <img src="styles/mono-emphasis/preview.jpg" width="150"> | **Mono Emphasis** `mono-emphasis` | black & white shot, short phrases, the key word big and heavy | expert interviews, advice with numbers |
+| <img src="styles/sepia-hype/preview.jpg" width="150"> | **Sepia Hype** `sepia-hype` | warm sepia film grade, grain, light leak, bold word pops | sports and hype edits cut to a beat |
+| <img src="styles/editorial-depth/preview.jpg" width="150"> | **Editorial Depth** `editorial-depth` | speaker cut out, magazine typography behind and in front of the head | wisdom / philosophy clips, premium channels |
 
-* **pick-a-style** — shows the style catalog with reference images and asks which look to use.
-* **style-from-reference** — builds a new style from a screenshot or reel you like.
-* **podcast-to-shorts** — podcast → package of shorts, end to end.
-* **edit-review** — turn pasted timeline notes into fixes and new permanent rules.
-* **talking-head-reel** — talking-head reels: cut silences, plan scenes, motion graphics, sound design (with a starter SFX library).
+Every style renders 9:16 and, where supported, 4:5 (1080×1350) - feeds crop 9:16 to 4:5 and hide titles and logos.
+**Your own style:** send Claude a screenshot of an edit you like; it builds a new style folder and iterates.
 
-Copy a skill folder into `~/.claude/skills/` (or your project's `.claude/skills/`).
+## What's inside
 
-### Works well alongside
+| Path | |
+|---|---|
+| [`SKILL.md`](SKILL.md) | the skill Claude reads: method, pipeline, review loop, when to read which reference |
+| [`references/`](references/) | deeper playbooks: six jobs, hooks, motion inserts, launch videos, Vox explainers, listing reels, tracked 3D edits, AI B-roll, sound profiles, quality check, style training… |
+| `cve.py`, [`cve/`](cve/) | the pipeline: `init`, `transcribe`, `cut`, `crop`, `build`, `music`, `render`, `verify`, `sheet`, `board`, `gallery`, `plan` |
+| [`styles/`](styles/), [`templates/`](templates/) | edit styles and page templates |
+| [`docs/`](docs/) | editing rules from real feedback, workflow |
+| [`tools/`](tools/) | helpers (style previews, HTML render, transcript viewer) |
 
-* [nateherkai/herk-edit-kit](https://github.com/nateherkai/herk-edit-kit) is a HyperFrames editing kit. It covers silence and mistake cuts, short-form planning, motion-graphics card libraries and beat-synced showreels.
-* [nateherkai/human-speak](https://github.com/nateherkai/human-speak) removes AI-sounding phrasing from titles, descriptions and captions.
-* [ArtCraft](https://getartcraft.com/apps) is a suite of 13 apps (FilmCraft, EffectCraft, PhotoCraft, SoundCraft and others). Every app has a CLI and an MCP server. See [docs/artcraft.md](docs/artcraft.md).
-* [aljaz13223/marox-ai](https://github.com/aljaz13223/Marox-ai) collects all of the above plus more skills in one place.
+## Quick start (podcast shorts by hand)
+
+```bash
+python cve.py init my-show            # then put episodes into my-show/raw/
+python cve.py transcribe my-show --all
+# describe the shorts in my-show/shorts.json (or ask Claude to find the moments)
+python cve.py all my-show             # cut, crop, build, music, render
+python cve.py verify my-show && python cve.py board my-show
+```
+See [`examples/`](examples/) for `project.json` and `shorts.json`.
 
 ## Notes on content and licences
-
-The code and templates are MIT licensed. Your footage, music and logos are yours — the music folder is for tracks you
-own or have licensed (commercial songs will trigger Content ID claims). The included SFX are synthesized and free to use.
-HyperFrames and GSAP are fetched from npm / CDN under their own licences.
+Code: MIT. Use only footage, music and fonts you have the rights to; no burned-in captions or third-party graphics in
+sources; no recognisable real people in AI-generated shots. Third-party tools listed in
+[`references/video-tools-pro`](references/video-tools-pro/SKILL.md) keep their own licences.
