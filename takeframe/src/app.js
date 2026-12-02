@@ -24,7 +24,7 @@ let resSel = '1080x1920';
 async function initStart() {
   env = await host.invoke('env');
   const chips = [
-    [env.apiKey, 'Claude API', env.apiKey ? `${env.model}` : 'ANTHROPIC_API_KEY is not set — run SET-API-KEY.bat'],
+    [env.apiKey, 'Claude Code', env.apiKey ? `${env.model}` : 'ANTHROPIC_API_KEY is not set — run SET-API-KEY.bat'],
     [env.python, 'Audio engine', env.python ? 'local: DeepFilterNet · Whisper · Demucs' : 'run INSTALL.bat'],
     [env.ffmpeg, 'FFmpeg', env.ffmpeg ? 'ok' : 'install ffmpeg (winget install Gyan.FFmpeg)'],
     [!!env.gpu, env.gpu ? env.gpu.replace('NVIDIA GeForce ', '') : 'GPU', env.gpu ? 'CUDA' : 'no NVIDIA GPU found — audio tools run on CPU'],

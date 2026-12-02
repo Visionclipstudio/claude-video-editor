@@ -3,6 +3,11 @@ Uporaba:  py -3.12 transcribe.py <video_ali_audio> [--lang sl] [--model large-v3
 Izhod:    <ime>.words.json (HyperFrames format [{id,text,start,end}]), <ime>.srt, <ime>.txt (s časi po segmentih)
 """
 import argparse, json, os, sys, subprocess, tempfile
+try:  # Windows konzola je cp1252 -> sumniki (c s z) sesujejo izpis
+    sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    sys.stderr.reconfigure(encoding="utf-8", errors="replace")
+except Exception:
+    pass
 try:  # Windows cert store (antivirus/omrežje prestreže HTTPS)
     import truststore; truststore.inject_into_ssl()
 except Exception:

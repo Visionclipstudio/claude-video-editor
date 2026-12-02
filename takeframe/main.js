@@ -14,7 +14,8 @@ const _handle = ipcMain.handle.bind(ipcMain);
 ipcMain.handle = (ch, fn) => { handlers[ch] = fn; return _handle(ch, fn); };
 function ipcInvokeLocal(ch, arg) { return handlers[ch](null, arg); }
 
-const ROOT = process.env.TAKEFRAME_ROOT || (fs.existsSync('F:\\claude system') ? 'F:\\claude system' : path.join(os.homedir(), 'Takeframe'));
+const DESK_ROOT = path.join(os.homedir(), 'Desktop', 'claude system');
+const ROOT = process.env.TAKEFRAME_ROOT || (fs.existsSync(DESK_ROOT) ? DESK_ROOT : fs.existsSync('F:\\claude system') ? 'F:\\claude system' : path.join(os.homedir(), 'Takeframe'));
 const HOME_DIR = path.join(os.homedir(), '.takeframe');
 const PY = process.env.TAKEFRAME_PYTHON || (process.platform === 'win32' ? path.join(HOME_DIR, 'venv', 'Scripts', 'python.exe') : path.join(HOME_DIR, 'venv', 'bin', 'python'));
 const PYDIR = path.join(__dirname, 'py');
@@ -122,6 +123,7 @@ const SETTINGS = path.join(HOME_DIR, 'settings.json');
 const readSettings = () => { try { return JSON.parse(fs.readFileSync(SETTINGS, 'utf8')); } catch { return {}; } };
 ipcMain.handle('settings-set', (_, patch) => { const st = Object.assign(readSettings(), patch); fs.writeFileSync(SETTINGS, JSON.stringify(st, null, 1)); return st; });
 // edition: --premium / --lite on the command line wins, otherwise the last choice in settings.json
+const SIMPLE = process.argv.includes('--simple');
 const EDITION = process.argv.includes('--premium') ? 'premium' : process.argv.includes('--lite') ? 'lite' : null;
 ipcMain.handle('env', async () => {
   const has = k => !!process.env[k];
@@ -129,7 +131,7 @@ ipcMain.handle('env', async () => {
   let gpu = ''; try { gpu = execFileSync('nvidia-smi', ['--query-gpu=name', '--format=csv,noheader'], { windowsHide: true }).toString().trim(); } catch {}
   const clients = fs.existsSync(ROOT) ? fs.readdirSync(ROOT, { withFileTypes: true }).filter(d => d.isDirectory() && fs.existsSync(path.join(ROOT, d.name, 'BRAND.md'))).map(d => d.name) : [];
   let recent = []; try { recent = JSON.parse(fs.readFileSync(RECENT, 'utf8')).filter(r => fs.existsSync(r.file)); } catch {}
-  return { skin: readSettings().skin || 'projection', edition: EDITION || readSettings().edition || 'lite', root: ROOT, apiKey: has('ANTHROPIC_API_KEY'), model: MODEL, python: fs.existsSync(PY), ffmpeg: ff, gpu, clients, recent, sfx: fs.existsSync(SFX_DIR) };
+  return { skin: readSettings().skin || 'projection', edition: EDITION || readSettings().edition || 'lite', root: ROOT, apiKey: true, simple: SIMPLE, model: MODEL, python: fs.existsSync(PY), ffmpeg: ff, gpu, clients, recent, sfx: fs.existsSync(SFX_DIR) };
 });
 ipcMain.handle('pick-files', async () => (await dialog.showOpenDialog(win, { properties: ['openFile', 'multiSelections'], filters: [{ name: 'Media', extensions: ['mp4', 'mov', 'mkv', 'webm', 'png', 'jpg', 'jpeg', 'webp', 'wav', 'mp3', 'm4a', 'flac'] }] })).filePaths);
 ipcMain.handle('pick-folder', async (_, def) => (await dialog.showOpenDialog(win, { defaultPath: def || ROOT, properties: ['openDirectory'] })).filePaths[0] || null);
@@ -422,40 +424,73 @@ async function sfxInfo() {
   return (sfxCache = out);
 }
 
+// ---- Claude via Claude Code (Agent SDK): uses the Claude subscription login and all skills in ~/.claude/skills ----
+const sessions = new Map(); // project -> Claude Code session id (keeps the conversation between prompts)
+let sdkMod = null;
+async function sdk() {
+  if (!sdkMod) {
+    const [a, zm] = await Promise.all([import('@anthropic-ai/claude-agent-sdk'), import('zod')]);
+    sdkMod = Object.assign({}, a, { z: zm.z || zm.default || zm });
+  }
+  return sdkMod;
+}
+const CLAUDE_EXE = [process.env.TAKEFRAME_CLAUDE, path.join(os.homedir(), '.local', 'bin', 'claude.exe')].find(f => f && fs.existsSync(f));
+const toMcp = content => ({ content: content.map(b => b.type === 'image' ? { type: 'image', data: b.source.data, mimeType: b.source.media_type } : { type: 'text', text: b.text }) });
+const SKILL_NOTE = `
+
+=== RUNNING INSIDE CLAUDE CODE ===
+You have the user's skills (Skill tool). Before you build, load the skills that fit the job, e.g. motion-graphics, motion-workflow, saas-launch-motion, listing-reel, vox-explainer, short-form-video, viral-reel-editor, caption-animation, lower-thirds, kinetic-typography, ai-broll, video-orodja-pro, quality-check. Client rules (PRAVILA-EDITA.md, BRAND.md, EDITING-RULES.md) override skills.
+Edit the timeline ONLY with the takeframe tools (mcp__takeframe__*). Use Bash/files only to make helper assets (AI B-roll via ai-broll, cut-outs, SFX), save them inside the project folder, then import them with add_files.
+Never send messages, post, buy, or delete the user's files.`;
+
 ipcMain.handle('ai-run', async (_, { project, prompt, scope, history = [] }) => {
-  if (!process.env.ANTHROPIC_API_KEY) throw new Error('ANTHROPIC_API_KEY is not set. Close Takeframe, run SET-API-KEY.bat, start again.');
+  const { query, tool, createSdkMcpServer, z } = await sdk();
   aiAbort = new AbortController();
   const emit = e => win.webContents.send('ai-event', e);
   let scopeText = '';
   if (scope && scope.clips && scope.clips.length) scopeText = `\n\nSCOPE: change ONLY these clips: ${scope.clips.join(', ')} (you may add new clips inside ${scope.range ? scope.range.map(x => x.toFixed(2)).join('–') + ' s' : 'their time span'}). Do not touch anything else.`;
   else if (scope && scope.range) scopeText = `\n\nSCOPE: change ONLY what lies between ${scope.range[0].toFixed(2)} s and ${scope.range[1].toFixed(2)} s.`;
-  const messages = [...history, { role: 'user', content: prompt + scopeText }];
   let p = project;
-  for (let turn = 0; turn < 40; turn++) {
-    const body = { model: MODEL, max_tokens: 16000, system: [{ type: 'text', text: systemPrompt(p), cache_control: { type: 'ephemeral' } }], tools: TOOLS, messages };
-    let res;
-    try {
-      res = await fetch(process.env.TAKEFRAME_API_URL || 'https://api.anthropic.com/v1/messages', { method: 'POST', signal: aiAbort.signal,
-        headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' }, body: JSON.stringify(body) });
-    } catch (e) { if (e.name === 'AbortError') { emit({ type: 'text', text: 'Stopped.' }); return { messages }; } throw e; }
-    const j = await res.json();
-    if (!res.ok) throw new Error((j.error && j.error.message) || res.statusText);
-    messages.push({ role: 'assistant', content: j.content });
-    if (j.usage) emit({ type: 'usage', usage: j.usage });
-    const results = [];
-    for (const b of j.content) {
-      if (b.type === 'text' && b.text.trim()) emit({ type: 'text', text: b.text });
-      if (b.type !== 'tool_use') continue;
-      emit({ type: 'tool', name: b.name, input: b.input });
-      let content;
-      try { content = await runTool(b.name, b.input, scope, emit, () => p, np => { p = np; }); }
-      catch (e) { content = [{ type: 'text', text: 'ERROR: ' + e.message }]; }
-      results.push({ type: 'tool_result', tool_use_id: b.id, content });
+  const server = createSdkMcpServer({
+    name: 'takeframe', version: '1.0.0',
+    tools: TOOLS.map(t => {
+      const props = (t.input_schema && t.input_schema.properties) || {};
+      const req = (t.input_schema && t.input_schema.required) || [];
+      const shape = Object.fromEntries(Object.keys(props).map(k => [k, req.includes(k) ? z.any() : z.any().optional()]));
+      return tool(t.name, t.description, shape, async args => {
+        emit({ type: 'tool', name: t.name, input: args });
+        try { return toMcp(await runTool(t.name, args, scope, emit, () => p, np => { p = np; })); }
+        catch (e) { return { content: [{ type: 'text', text: 'ERROR: ' + e.message }], isError: true }; }
+      });
+    }),
+  });
+  const key = p.file || p.folder || p.name;
+  const env = Object.assign({}, process.env); delete env.ANTHROPIC_API_KEY; // use the Claude subscription login, not a paid API key
+  const options = {
+    cwd: ROOT, model: MODEL, abortController: aiAbort, env, maxTurns: 80,
+    mcpServers: { takeframe: server },
+    systemPrompt: { type: 'preset', preset: 'claude_code', append: systemPrompt(p) + SKILL_NOTE },
+    allowedTools: TOOLS.map(t => 'mcp__takeframe__' + t.name).concat(['Skill', 'Read', 'Glob', 'Grep', 'Bash', 'Write', 'Edit', 'TodoWrite', 'WebSearch', 'WebFetch']),
+    permissionMode: 'acceptEdits',
+  };
+  if (sessions.get(key)) options.resume = sessions.get(key);
+  if (CLAUDE_EXE) options.pathToClaudeCodeExecutable = CLAUDE_EXE;
+  try {
+    for await (const m of query({ prompt: prompt + scopeText, options })) {
+      if (m.session_id) sessions.set(key, m.session_id);
+      if (m.type === 'assistant') {
+        for (const b of (m.message && m.message.content) || []) if (b.type === 'text' && b.text.trim()) emit({ type: 'text', text: b.text });
+      } else if (m.type === 'result') {
+        if (m.usage) emit({ type: 'usage', usage: m.usage });
+        if (m.subtype && m.subtype !== 'success') emit({ type: 'text', text: 'Claude Code: ' + m.subtype });
+      }
     }
-    if (!results.length || j.stop_reason !== 'tool_use') { emit({ type: 'done' }); return { messages: messages.slice(-30) }; }
-    messages.push({ role: 'user', content: results });
+  } catch (e) {
+    if (aiAbort.signal.aborted) { emit({ type: 'text', text: 'Stopped.' }); }
+    else { emit({ type: 'done' }); throw e; }
   }
-  emit({ type: 'done' }); return { messages: messages.slice(-30) };
+  emit({ type: 'done' });
+  return { messages: history };
 });
 
 async function runTool(name, input, scope, emit, getP, setP) {

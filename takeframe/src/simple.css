@@ -1,0 +1,21 @@
+/* SIMPLE mode: write what you want, watch the reel being built on the timeline. Nothing else. */
+html.simple #editor { --tlh: 40vh; }
+html.simple .grid { grid-template-columns: minmax(0, 1fr) 420px; }
+html.simple .panel.left,
+html.simple #ws,
+html.simple #cmdBar,
+html.simple .edition,
+html.simple .skin-sel,
+html.simple #rightTabs,
+html.simple #tools,
+html.simple .tl-bar .tgroup:not(:first-child) { display: none !important; }
+html.simple .panel.right .pbody { display: none !important; }
+html.simple .panel.right .pbody[data-p="claude"] { display: flex !important; flex-direction: column; height: 100%; }
+html.simple .chat-log { flex: 1; overflow: auto; font-size: 13px; line-height: 1.45; }
+html.simple .chat-in textarea { font-size: 14px; min-height: 110px; }
+html.simple .chat-in textarea::placeholder { color: #8a93a0; }
+html.simple .tl-bar::before { content: "Timeline – tukaj vidiš, kako Claude gradi reel"; font-size: 11px; color: #8a93a0; padding: 0 10px; align-self: center; }
+html.simple .simple-status { position: absolute; top: 8px; left: 50%; transform: translateX(-50%); z-index: 20; background: rgba(20,24,30,.92); border: 1px solid #2a313b; color: #e8edf3; font-size: 12px; padding: 5px 12px; border-radius: 999px; display: none; }
+html.simple .simple-status.on { display: block; }
+html.simple .simple-status i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #5fc4bc; margin-right: 7px; animation: simplePulse 1s infinite; }
+@keyframes simplePulse { 50% { opacity: .25; } }

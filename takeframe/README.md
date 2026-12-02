@@ -32,3 +32,7 @@ Space play · J/K/L · ←/→ frame (Shift = 1 s) · ↑/↓ previous/next edit
 ## Files
 
 `main.js` (files, Python tools, Claude agent, export) · `src/engine.js` (project model, commands, compositor) · `src/app.js` (UI) · `src/render.html` (frame-exact render) · `py/` (music, enhance, transcribe, stems).
+
+## Claude (od 26. 11. 2026)
+
+Takeframe zdaj dela prek **Claude Code** (Agent SDK), ne prek API ključa: uporablja tvojo Claude naročnino (prijava v Claude Code) in vse skille iz `%USERPROFILE%\.claude\skills` ter CLAUDE.md iz `Desktop\claude system`. `SET-API-KEY.bat` ni več potreben. Stara verzija: `main.api-backup.js`. Bližnjica na namizju: **Takeframe AI Editor**.

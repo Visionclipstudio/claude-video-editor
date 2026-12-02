@@ -42,6 +42,13 @@ Every job starts with a one-screen **brief** (format, graphics theme, sound prof
 | [`quality-check`](skills/quality-check) | stills, captions = speech, rules, `motion_check.py` (still time, flashes), strict 1–10 score |
 | [`style-training`](skills/style-training) | train a whole style from 10–20 references into a skill + reference library |
 | [`ad-creative`](skills/ad-creative) | paid-social creatives: lead-in, barbell, testing order |
+| [`edit-in-six-jobs`](skills/edit-in-six-jobs) | the core method: cut → beat map → look → motion → B-roll/effects/sound → check, each approved before the next (never one "edit my video" prompt) |
+| [`saas-launch-motion`](skills/saas-launch-motion) | 30 s SaaS / product launch videos from Figma SVGs (storyboard first, measurable motion rules, 60 fps + vertical) and how to find and pitch these jobs on Upwork |
+| [`vox-explainer`](skills/vox-explainer) | Vox-style explainers: one question, paper/collage look, highlighter, self-drawing diagrams, eye-trace transitions, timing budget for revisions |
+| [`listing-reel`](skills/listing-reel) | graphics **behind** the speaker (per-frame cut-out): maps, charts, counters, measured lines, chips - real-estate and tour reels |
+| [`tracked-3d-edits`](skills/tracked-3d-edits) | MrBeast-style 3D text, environments and tracked graphics in real footage with Blender camera tracking and masks (no AI frames) |
+| [`ai-broll`](skills/ai-broll) | AI B-roll through fal.ai (pay per use): spots proposed from the transcript, one test first, cost log, edit rules so it never looks "AI" |
+| [`video-tools-pro`](skills/video-tools-pro) | when to use video-use, earshot (SFX), BiRefNet, SAM 2, Depth Anything, Manim, Blender MCP, huashu-motion, video-director QA, explainroo - official repos only |
 
 ### Styles — pick how Claude edits your video
 
@@ -75,6 +82,10 @@ and you fine-tune it on a real multi-track timeline. Select any clip and ask Cla
 Local speech enhancement (DeepFilterNet3), voice/music separation (Demucs), Whisper transcripts, a music generator that
 never repeats a style, and one-click export to MP4 in every social format, MP3, music-only, speech-only, SRT/VTT/TXT.
 See [`takeframe/README.md`](takeframe/README.md).
+
+**AI Editor mode** (`START-AI-EDITOR.bat`): just a preview, a box where you write what you want, and the timeline - you
+watch Claude build the reel live. It runs through **Claude Code** (Agent SDK) on your Claude subscription, so it sees
+all your skills and `CLAUDE.md`; no API key needed. The timeline commands are exposed to Claude as an in-process MCP server.
 
 ## Install
 
