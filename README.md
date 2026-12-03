@@ -71,7 +71,7 @@ Every style renders 9:16 and, where supported, 4:5 (1080×1350) - feeds crop 9:1
 | Path | |
 |---|---|
 | [`SKILL.md`](SKILL.md) | the skill Claude reads: method, pipeline, review loop, when to read which reference |
-| [`references/`](references/) | deeper playbooks: six jobs, hooks, motion inserts, launch videos, Vox explainers, listing reels, tracked 3D edits, AI B-roll, sound profiles, quality check, style training… |
+| [`references/`](references/) | deeper playbooks: six jobs, hooks, marketing (research, offer, ad copy), motion inserts, launch videos, Vox explainers, listing reels, tracked 3D edits, AI B-roll, sound profiles, quality check, style training… |
 | `cve.py`, [`cve/`](cve/) | the pipeline: `init`, `transcribe`, `cut`, `crop`, `build`, `music`, `render`, `verify`, `sheet`, `board`, `gallery`, `plan` |
 | [`styles/`](styles/), [`templates/`](templates/) | edit styles and page templates |
 | [`docs/`](docs/) | editing rules from real feedback, workflow |
