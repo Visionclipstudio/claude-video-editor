@@ -24,7 +24,18 @@ Check frames, not code. Never report "done" from a log line.
    from-state immediately; only later re-animations of the same element use `immediateRender:false`.
    Check a still ~0.2 s *before* every entrance.
 6. **Sound**: −14 LUFS / ≤ −1 dBTP measured on the delivered file; speech always on top of music.
-7. **Score** 1–10 as a strict senior editor; fix the 3 worst things, re-check, max 3 rounds without the user.
+7. **Gemini watch (motion + sound together)** — before the preview goes to the user and before every final:
+   `python scripts/gemini_watch.py final.mp4 --rules <project>/EDITING-RULES.md --rules <project>/BRAND.md`
+   Gemini watches the video with audio (default 3 fps, ~$0.10 per 60 s reel; `--estimate` prints the price only,
+   `--res high` when small text matters, `--start/--end` for one section). It catches what stills miss: pop-ins,
+   stutter, a graphic playing twice, text arriving after its word, SFX during speech, lip sync.
+   Treat its table as leads, not truth: open the frames at each timestamp and confirm before fixing.
+   The video is uploaded to Google (deleted after the review), so check that the client allows it.
+   `--lang` is the spoken language, `--report-lang` the language of the report (both default to English).
+   Needs `GEMINI_API_KEY` + `pip install google-genai`; if missing, say so in the report and continue.
+8. **Score** 1–10 as a strict senior editor; fix the 3 worst things, re-check, max 3 rounds without the user.
    Stop when the remaining notes are things a viewer would not notice — more "improving" adds slop.
 
 Report to the user in 2–3 lines: what was checked, what was fixed, anything they should look at themselves.
+**Prove it:** the report names the evidence (contact sheet path, LUFS number, Gemini report path) — never "looks good" without it.
+Before checking, read the project's editing rules, if there are any (things the user has rejected before); each hit is a bug.

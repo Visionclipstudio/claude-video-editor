@@ -40,6 +40,13 @@ One big word in the background, the speaker in front of it (MediaPipe person seg
 Rules: 1 word (max 2), top third, the head may cover at most ~30 % of the word (move `--y` up or shorten the word),
 ≥ 1.2 s on screen, once or twice per video — it is a signature moment, not a caption style.
 
+### Photo → layers → parallax (`scripts/nb_layers.py`, Nano Banana 3)
+A still photo (person, product, place) split into 3–4 registered PNG layers so it moves in depth (2.5D parallax)
+and a title can sit BEHIND the person. Paid (~$0.05 per layer at 2K): `--estimate` first and get a "yes".
+`python nb_layers.py photo.jpg --layers 4 --describe "sky; hills; person; grass"` → `layer_*.png`, `layers.json`, `preview.html`.
+Faces, logos and products must stay identical to the original — compare before use. How to animate: `references/layers-parallax.md`.
+For video of the speaker use `text_behind.py` instead.
+
 ### Themes from the IG references
 `warm-editorial` (dark brown gradient, cream text, tan accent — editorial "how I edit" look), `audio-lab` (black,
 green bars, mono labels — technical explainers), `grid-blue` (white grid paper, blue accent — tool/flow diagrams).
