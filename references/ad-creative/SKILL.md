@@ -16,6 +16,11 @@ description: Make paid-social ad creatives (Meta/Instagram/Facebook) from talkin
    Judge on 7-day averages; frequency < 3 means the audience is not tired yet. Don't kill an ad before new creatives are live.
 8. **Formats**: 9:16 (Reels/Stories, keep text out of the top 14 % and bottom 20 %), 4:5 feed, 1:1 optional.
    Captions always on (most watch muted); speech starts at once.
+9. **Variants of a proven winner first**: take the video that already brought sales and change one thing at a time (hook, on-screen
+   text, first shot) before inventing a new concept. Change the content, not just colours or metadata: near-identical
+   re-uploads teach you nothing and can be treated as duplicates.
+10. **What each kind of video is for**: face → attention, teaching → followers, own story → trust, proof → buyers, clear offer →
+   enquiries. An ad set that only teaches gets followers, not customers.
 
 Deliver per ad: video/static in each format, 3 lead-in variants, 3 headlines, 2 body texts, the CTA — in one table.
 Never fabricate testimonials, numbers or reviews; use only what the client can prove.

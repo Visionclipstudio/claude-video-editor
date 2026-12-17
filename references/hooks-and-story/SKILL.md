@@ -15,6 +15,15 @@ description: Pick the moment, write the hook and order the story of a short, ree
   like a quote. Start at the climax, not at the beginning of the story.
 - **Lock-in zone** (5–10 s after the hook): confirm the promise + trust (clean picture/sound, relatable, proof).
 
+## Desire hook (for videos that must sell, not only get views)
+1. Lead with an **outcome the buyer wants**, not with "3 secrets about X". Information hooks bring views, outcome hooks bring buyers.
+2. Tie the outcome to a **character**: the viewer, the speaker or a real customer ("How Ana filled her first workshop in 3 weeks").
+3. The number and the person must be real and provable. No proof → describe the situation instead of a result.
+
+## Visual hook with a prop
+- Show the rule of the game in the first frame (object, colour contrast, one line of text a 12-year-old understands); start in the action, no introduction.
+- The viewer cannot feel weight, heat or effort: **demonstrate it** (a hand shaking, a scale, a comparison) instead of saying it.
+
 ## Triple hook method (context → lean → snapback)
 1. **Context** in the first line — said, shown and written. Even delaying it to the back half of the first sentence raises skips.
 2. **Lean**: make them curious in one direction ("most people get step two wrong").

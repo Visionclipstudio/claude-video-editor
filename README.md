@@ -89,6 +89,6 @@ python cve.py verify my-show && python cve.py board my-show
 See [`examples/`](examples/) for `project.json` and `shorts.json`.
 
 ## Notes on content and licences
-Code: MIT. Use only footage, music and fonts you have the rights to; no burned-in captions or third-party graphics in
+Code: MIT. Some references come from other authors, see [THIRD-PARTY.md](THIRD-PARTY.md). Use only footage, music and fonts you have the rights to; no burned-in captions or third-party graphics in
 sources; no recognisable real people in AI-generated shots. Third-party tools listed in
 [`references/video-tools-pro`](references/video-tools-pro/SKILL.md) keep their own licences.
