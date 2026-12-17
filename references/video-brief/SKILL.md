@@ -1,6 +1,6 @@
 ---
 name: video-brief
-description: Start every video job with a one-screen brief (format/resolution, graphics theme, sound profile, zoom, b-roll, versions, budget) and an approved edit plan BEFORE any render — the cheapest way to get the right edit first time. Use at the start of any edit ("naredi video", "nov reel", "make a short", "edit this"), when the user says "kot ponavadi" / "same as last time", or when work keeps being redone.
+description: Start every video job with a one-screen brief (format/resolution, graphics theme, sound profile, zoom, b-roll, versions, budget) and an approved edit plan BEFORE any render — the cheapest way to get the right edit first time. Use at the start of any edit ("make a video", "new reel", "make a short", "edit this"), when the user says "same as last time", or when work keeps being redone.
 ---
 
 # video-brief
@@ -14,11 +14,11 @@ decision into **two cheap checkpoints** — a brief and a plan — so the expens
 ```
 
 ## 0 — Brief (one message, never a long interview)
-1. If the client has a preset (`presets/<client>.json`, or `00-SISTEM/briefi/presets/` in the workspace), load it and
-   show only what differs: *"Kot ponavadi za <client>: 9:16 + 4:5, stil warm-dark, glasba story-loop −21 dB, brez SFX. Kaj spremenim?"*
+1. If the client has a preset (`presets/<client>.json`), load it and
+   show only what differs: *"Same as usual for <client>: 9:16 + 4:5, warm-dark style, story-loop music −21 dB, no SFX. What should I change?"*
 2. Otherwise ask **at most 4 questions in one AskUserQuestion call**, each with a recommended default:
    - **Format / resolution** — 9:16 1080×1920 (Reels/Shorts/TikTok) · 4:5 1080×1350 (FB/IG feed) · 16:9 1920×1080 (YouTube) · 1:1 1080×1080.
-   - **Graphics theme** — one style from the style library (`styles/`, or `00-SISTEM/stili`) + amount: *malo* (hook + lower third + CTA) · *srednje* (+ 2–4 key-line cards) · *veliko* (scene per idea, b-roll).
+   - **Graphics theme** — one style from the style library (`styles/`) + amount: *low* (hook + lower third + CTA) · *medium* (+ 2–4 key-line cards) · *high* (scene per idea, b-roll).
    - **Sound profile** — see table below.
    - **Zoom / b-roll / motion graphics** — zoom: emotional only · punch-in for distant camera · none; b-roll yes/no;
      **motion inserts** (graphs, numbers, steps, quotes … inside the video, skill `motion-inserts`): none · 1–2 on key numbers · one per idea;
@@ -30,9 +30,9 @@ decision into **two cheap checkpoints** — a brief and a plan — so the expens
 | Profile | Music | Under speech | SFX | Use for |
 |---|---|---|---|---|
 | `story-loop` | one emotion per section (curious, warm, momentum, melancholy); change loop when the story changes; a music break before the key line | −21 dB | none or tonal (in key) | interviews, podcasts, testimonials |
-| `energija` | one upbeat track, cut on downbeats | −18 dB | soft clicks/whooshes on graphics | ads, event invites |
-| `brez-glasbe` | room tone only | — | none | serious/emotional statements |
-| `tonalni` | drone + tonal risers/hits on key words | −21 dB | tonal only | premium minimal style |
+| `energy` | one upbeat track, cut on downbeats | −18 dB | soft clicks/whooshes on graphics | ads, event invites |
+| `no-music` | room tone only | — | none | serious/emotional statements |
+| `tonal` | drone + tonal risers/hits on key words | −21 dB | tonal only | premium minimal style |
 Never commercial songs without confirmed rights. Log every track used (no repeats per client).
 
 ### Simple vs stylish
@@ -41,7 +41,7 @@ Stylish/fast edits suit simple B2C products and entertainment. Put this in the b
 
 ### Motion inserts in the brief
 Ask only if the video has numbers, comparisons, lists, processes or a quotable line (scan the transcript first and name them:
-*"Govori o 72 % in o 3 korakih — dam graf in korake (pol ekrana, govorec spodaj)?"*). The plan then lists each insert with
+*"They mention 72 % and 3 steps. Shall I add a graph and the steps (half screen, speaker below)?"*). The plan then lists each insert with
 `type`, `layout`, `dur`; build them with `motion-inserts` after the plan is approved.
 
 ## Related skills
@@ -52,7 +52,7 @@ Ask only if the video has numbers, comparisons, lists, processes or a quotable l
 Word-level transcript, remove silences/bad takes (30 ms padding), cut only on pauses ≥ 0.4 s. Report "X s raw → Y s".
 
 ## 2 — Plan (the most important checkpoint — no renders yet)
-Write `plan.md` as a table and send it; build nothing until the user approves or says "planiraj sam":
+Write `plan.md` as a table and send it; build nothing until the user approves or says "plan it yourself":
 
 | t | spoken (verbatim) | on screen | zoom | sound |
 |---|---|---|---|---|
@@ -74,7 +74,7 @@ overlapping; nothing waits empty (motion every ~2 s) but no zoom on every senten
 ## Credit savers (do these by default)
 - One brief message, one plan message, one review round batched — not ten small ones.
 - Never render to "see what it looks like" — stills first.
-- Session start: read only the project's `STANJE.md` + last 20 lines of `LOG.md`, not the whole history.
+- Session start: read only the project's status notes + last 20 log lines, not the whole history.
 - Mechanical steps (transcribe, render, loudnorm, logs) are scripts; Claude only plans and reviews.
 - Keep the active skills folder small (every installed skill's description is loaded every session); archive the rest.
 - Paid AI generation (video/image/voice): storyboard + price + explicit "yes" first.

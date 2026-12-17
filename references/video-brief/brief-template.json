@@ -1,7 +1,7 @@
 {
   "project": "2026-11-03_example-reel",
   "client": "example",
-  "goal": "objava | oglas | vabilo | clip",
+  "goal": "post | ad | invite | clip",
   "length_s": [
     30,
     60
@@ -21,7 +21,7 @@
   ],
   "graphics": {
     "theme": "warm-dark",
-    "amount": "malo",
+    "amount": "low",
     "captions": "2-3 words, accent word coloured, never over the face",
     "lower_third": true,
     "cta": "end card"

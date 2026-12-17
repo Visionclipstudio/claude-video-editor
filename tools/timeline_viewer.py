@@ -1,6 +1,6 @@
-# Časovnica kot v montažnem programu: predogled + sledi (posnetki, napisi, grafike, zoomi, imena, govor, glasba) + opombe.
-# Uporaba:  python timeline_viewer.py <mapa projekta shortov>   ->  <mapa>/timeline.html (odpri v brskalniku)
-# Bere build*/<id>/timeline.json, assets/aroll.mp4 in assets/bed.wav; video poti so relativne na mapo projekta.
+# Timeline like in an editing app: preview + tracks (shots, captions, graphics, zooms, names, speech, music) + notes.
+# Usage:  python timeline_viewer.py <shorts project folder>   ->  <folder>/timeline.html (open in a browser)
+# Reads build*/<id>/timeline.json, assets/aroll.mp4 and assets/bed.wav; video paths are relative to the project folder.
 import json, os, sys, glob, subprocess, re
 import numpy as np
 

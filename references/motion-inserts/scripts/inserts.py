@@ -16,7 +16,7 @@ Spec (inserts.json):
 {
   "format": [1080, 1920], "theme": "paper", "aroll": "aroll.mp4",
   "inserts": [ {"id": "i1", "t": 12.4, "dur": 4.0, "type": "stat", "layout": "half",
-                "value": 72, "suffix": " %", "title": "ljudi *odneha*", "sub": "v prvem letu"} ]
+                "value": 72, "suffix": " %", "title": "people *quit*", "sub": "in the first year"} ]
 }
 Text: wrap a word in *stars* to make it the accent word (accent colour + serif italic).
 Themes: built-in below; add brand themes in themes.local.json next to the spec or this script (never commit those).
@@ -133,16 +133,16 @@ def apply(spec_path, out, aroll, dest):
 DEMO = {
   "format": [1080, 1920], "theme": "paper", "aroll": "aroll.mp4",
   "inserts": [
-    {"id": "i1", "t": 2.0, "dur": 4.0, "type": "stat", "layout": "full", "value": 72, "suffix": " %", "title": "ljudi *odneha*", "sub": "v prvem letu"},
-    {"id": "i2", "t": 7.0, "dur": 4.5, "type": "bar", "layout": "full", "title": "Ure na *teden*", "suffix": " h", "items": [{"l": "2019", "v": 38}, {"l": "2022", "v": 44}, {"l": "2026", "v": 52, "hi": True}]},
-    {"id": "i3", "t": 12.0, "dur": 4.5, "type": "line", "layout": "full", "title": "Rast *zaupanja*", "points": [2, 3, 3, 5, 8, 13], "labels": ["jan", "mar", "jun"], "end_label": "+550 %"},
-    {"id": "i4", "t": 17.0, "dur": 5.0, "type": "steps", "layout": "full", "title": "Kako *začeti*", "items": ["Zapiši *cilj*", "Naredi prvi korak", "Ponavljaj *30 dni*"]},
-    {"id": "i5", "t": 23.0, "dur": 4.0, "type": "compare", "layout": "full", "title": "Prej / *potem*", "a": {"h": "Prej", "items": ["stres", "brez plana"]}, "b": {"h": "Potem", "items": ["mir", "jasen plan"]}},
-    {"id": "i6", "t": 28.0, "dur": 4.5, "type": "quote", "layout": "full", "text": "Pogum ni odsotnost *strahu*", "who": "gost"},
-    {"id": "i7", "t": 33.0, "dur": 5.0, "type": "linetext", "layout": "full", "words": ["*klic*", "pogum", "*agilnost*"]},
-    {"id": "i8", "t": 38.5, "dur": 3.5, "type": "keyword", "layout": "full", "above": "vse se začne z", "word": "*odločitvijo*", "below": "ne z motivacijo"},
-    {"id": "i9", "t": 42.5, "dur": 5.0, "type": "timeline", "layout": "full", "title": "Moja *pot*", "items": [{"y": "2015", "t": "glasbenik"}, {"y": "2019", "t": "znanstvenik"}, {"y": "2026", "t": "podjetnik"}]},
-    {"id": "i10", "t": 48.0, "dur": 4.5, "type": "checklist", "layout": "full", "title": "Kaj *potrebuješ*", "items": ["jasen cilj", "1 uro na dan", "*potrpežljivost*"]}
+    {"id": "i1", "t": 2.0, "dur": 4.0, "type": "stat", "layout": "full", "value": 72, "suffix": " %", "title": "people *quit*", "sub": "in the first year"},
+    {"id": "i2", "t": 7.0, "dur": 4.5, "type": "bar", "layout": "full", "title": "Hours per *week*", "suffix": " h", "items": [{"l": "2019", "v": 38}, {"l": "2022", "v": 44}, {"l": "2026", "v": 52, "hi": True}]},
+    {"id": "i3", "t": 12.0, "dur": 4.5, "type": "line", "layout": "full", "title": "Growth of *trust*", "points": [2, 3, 3, 5, 8, 13], "labels": ["jan", "mar", "jun"], "end_label": "+550 %"},
+    {"id": "i4", "t": 17.0, "dur": 5.0, "type": "steps", "layout": "full", "title": "How to *start*", "items": ["Write down the *goal*", "Take the first step", "Repeat for *30 days*"]},
+    {"id": "i5", "t": 23.0, "dur": 4.0, "type": "compare", "layout": "full", "title": "Before / *after*", "a": {"h": "Before", "items": ["stress", "no plan"]}, "b": {"h": "After", "items": ["calm", "a clear plan"]}},
+    {"id": "i6", "t": 28.0, "dur": 4.5, "type": "quote", "layout": "full", "text": "Courage is not the absence of *fear*", "who": "guest"},
+    {"id": "i7", "t": 33.0, "dur": 5.0, "type": "linetext", "layout": "full", "words": ["*calling*", "courage", "*agility*"]},
+    {"id": "i8", "t": 38.5, "dur": 3.5, "type": "keyword", "layout": "full", "above": "it all starts with", "word": "a *decision*", "below": "not motivation"},
+    {"id": "i9", "t": 42.5, "dur": 5.0, "type": "timeline", "layout": "full", "title": "My *path*", "items": [{"y": "2015", "t": "musician"}, {"y": "2019", "t": "scientist"}, {"y": "2026", "t": "founder"}]},
+    {"id": "i10", "t": 48.0, "dur": 4.5, "type": "checklist", "layout": "full", "title": "What you *need*", "items": ["a clear goal", "1 hour a day", "*patience*"]}
   ]
 }
 

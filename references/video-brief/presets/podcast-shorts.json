@@ -21,7 +21,7 @@
   ],
   "graphics": {
     "theme": "clean-podcast",
-    "amount": "srednje",
+    "amount": "medium",
     "captions": "karaoke, 2-3 words",
     "lower_third": true,
     "cta": "brand strip"

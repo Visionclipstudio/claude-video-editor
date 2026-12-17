@@ -1,6 +1,6 @@
 ---
 name: ad-creative
-description: Make paid-social ad creatives (Meta/Instagram/Facebook) from talking-head footage, photos or stories — lead-in, format choice, creative volume and testing order. Use for "naredi oglas", "Meta ad", "reklama za Facebook", or when an ad stopped performing.
+description: Make paid-social ad creatives (Meta/Instagram/Facebook) from talking-head footage, photos or stories — lead-in, format choice, creative volume and testing order. Use for "make an ad", "Meta ad", "Facebook ad", or when an ad stopped performing.
 ---
 
 # ad-creative
@@ -10,7 +10,7 @@ description: Make paid-social ad creatives (Meta/Instagram/Facebook) from talkin
 3. **Slippery lead-in**: the first 11–14 words jump into the action or the peak, conversational, often in quotes
    ("I got 72 leads in 5 days and…"). This one change moves results more than anything else.
 4. **News/gossip format**: big specific benefit + burning curiosity. Check: breaks the pattern? opens a loop? specific benefit?
-5. **Soft CTA** ("Learn more" / "Preberi več") over hard sell.
+5. **Soft CTA** ("Learn more") over hard sell.
 6. **Barbell**: either truly raw or truly premium — generic middle-quality UGC performs worst.
 7. **Testing order** when an ad fades: new creatives first (many statics/variants), then headlines, then body text.
    Judge on 7-day averages; frequency < 3 means the audience is not tired yet. Don't kill an ad before new creatives are live.

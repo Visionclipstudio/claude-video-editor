@@ -1,20 +1,20 @@
-"""Transkripcija z besednimi časovnimi žigi (faster-whisper), privzeto slovenščina.
-Uporaba:  py -3.12 transcribe.py <video_ali_audio> [--lang sl] [--model large-v3] [--out MAPA]
-Izhod:    <ime>.words.json (HyperFrames format [{id,text,start,end}]), <ime>.srt, <ime>.txt (s časi po segmentih)
+"""Transcription with word-level timestamps (faster-whisper). Detects the language unless --lang is given.
+Usage:   python transcribe.py <video_or_audio> [--lang en] [--model large-v3] [--out FOLDER]
+Output:  <name>.words.json (HyperFrames format [{id,text,start,end}]), <name>.srt, <name>.txt (with segment times)
 """
 import argparse, json, os, sys, subprocess, tempfile
-try:  # Windows konzola je cp1252 -> sumniki (c s z) sesujejo izpis
+try:  # the Windows console is cp1252 -> non-ASCII letters crash the output
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     sys.stderr.reconfigure(encoding="utf-8", errors="replace")
 except Exception:
     pass
-try:  # Windows cert store (antivirus/omrežje prestreže HTTPS)
+try:  # Windows cert store (antivirus/network intercepts HTTPS)
     import truststore; truststore.inject_into_ssl()
 except Exception:
     pass
 
 def add_cuda_paths():
-    # pip paketi nvidia-cublas-cu12 / nvidia-cudnn-cu12 -> DLL-ji na PATH (Windows)
+    # pip packages nvidia-cublas-cu12 / nvidia-cudnn-cu12 -> DLLs on PATH (Windows)
     try:
         import importlib.util
         for pkg in ("nvidia.cublas", "nvidia.cudnn"):
@@ -36,11 +36,11 @@ def ts(t):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("input")
-    ap.add_argument("--lang", default="sl")
+    ap.add_argument("--lang", default=None)
     ap.add_argument("--model", default="large-v3")
     ap.add_argument("--out", default=None)
     ap.add_argument("--cpu", action="store_true")
-    ap.add_argument("--batch", type=int, default=0, help="batched inference (npr. 8) — 3-5x hitreje")
+    ap.add_argument("--batch", type=int, default=0, help="batched inference (e.g. 8), 3-5x faster")
     a = ap.parse_args()
     add_cuda_paths()
     from faster_whisper import WhisperModel
@@ -57,7 +57,7 @@ def main():
         try:
             model = WhisperModel(a.model, device="cuda", compute_type="float16")
         except Exception as e:
-            print("GPU ni na voljo, uporabljam CPU:", e, file=sys.stderr)
+            print("GPU not available, using CPU:", e, file=sys.stderr)
     if model is None:
         model = WhisperModel(a.model, device="cpu", compute_type="int8")
 
@@ -83,7 +83,7 @@ def main():
     json.dump(words, open(base + ".words.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
     open(base + ".srt", "w", encoding="utf-8").write("\n".join(srt))
     open(base + ".txt", "w", encoding="utf-8").write("\n".join(txt))
-    print(f"\nOK: {len(words)} besed -> {base}.words.json / .srt / .txt  (jezik {info.language})")
+    print(f"\nOK: {len(words)} words -> {base}.words.json / .srt / .txt  (language {info.language})")
 
 if __name__ == "__main__":
     main()

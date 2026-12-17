@@ -1,6 +1,6 @@
 ---
 name: sound-profiles
-description: Choose and mix the sound of an edit — music profile (story loop, energy, no music, tonal), levels under speech, music breaks, when SFX are allowed and which, loudness targets. Use for "dodaj glasbo", "sound design", "muzika je preglasna", choosing a track, or any mix/loudness question.
+description: Choose and mix the sound of an edit — music profile (story loop, energy, no music, tonal), levels under speech, music breaks, when SFX are allowed and which, loudness targets. Use for "add music", "sound design", "the music is too loud", choosing a track, or any mix/loudness question.
 ---
 
 # sound-profiles
@@ -11,9 +11,9 @@ Priority in a talking video: **speech > music > effects**. Effects are emphasis,
 | Profile | Music | Levels (music) | SFX | Use for |
 |---|---|---|---|---|
 | `story-loop` | one emotion per section (curious, warm, momentum, tension, melancholy). Change the loop only when the story changes; same key across loops, a related key (e.g. A-minor → D-minor) for a different voice/idea, then back. | −21 dB under speech, −14 dB in pauses | none, or tonal (in key) and buried | interviews, podcasts, testimonials, documentaries |
-| `energija` | one upbeat track, cuts and graphics land on downbeats | −18 dB under speech | soft click/whoosh on graphics only | ads, event invites, product |
-| `brez-glasbe` | room tone | — | none | serious, emotional, confessional statements |
-| `tonalni` | drone + tonal risers/hits on key words | −21 dB | tonal only | premium minimal style |
+| `energy` | one upbeat track, cuts and graphics land on downbeats | −18 dB under speech | soft click/whoosh on graphics only | ads, event invites, product |
+| `no-music` | room tone | — | none | serious, emotional, confessional statements |
+| `tonal` | drone + tonal risers/hits on key words | −21 dB | tonal only | premium minimal style |
 
 ## Rules
 - **Music break**: drop the music 0.5–1 s before the most important line, bring it back after. Silence is a choice.

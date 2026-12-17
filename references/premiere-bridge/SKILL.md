@@ -1,6 +1,6 @@
 ---
 name: premiere-bridge
-description: Do the edit inside an open Adobe Premiere Pro project instead of rendering a flat MP4 — cuts, captions, emotional zooms, graphics as alpha overlays, music/SFX tracks, markers for review — through the premiere-pro MCP server, following the video-brief workflow. Use when the user says "v Premieru", "naredi na timeline", "da lahko sam popravim v Premieru", or wants an editable project.
+description: Do the edit inside an open Adobe Premiere Pro project instead of rendering a flat MP4 — cuts, captions, emotional zooms, graphics as alpha overlays, music/SFX tracks, markers for review — through the premiere-pro MCP server, following the video-brief workflow. Use when the user says "in Premiere", "put it on a timeline", "so I can fix it myself in Premiere", or wants an editable project.
 ---
 
 # premiere-bridge
@@ -37,7 +37,7 @@ Sequence name: `YYYY-MM-DD_<project>_<format>_claude` (e.g. `2026-11-06_nlp-bf_9
    ease in/out). Never while V2 has b-roll/insert above.
 6. **Graphics**: render motion inserts / titles with HyperFrames as **MOV with alpha** (`--format mov`) and place on V2/V3
    at the plan times. Text-behind-speaker clips replace the V1 segment for their duration.
-7. **Sound**: speech on A1; music on A2 at the profile level (−21 dB under speech for story-loop, −18 dB energija) with
+7. **Sound**: speech on A1; music on A2 at the profile level (−21 dB under speech for story-loop, −18 dB energy) with
    volume keyframes or the pre-ducked bed; SFX on A3 only on visible motion.
 8. **Markers**: one marker per decision the user should check ("zoom", "insert: stat 72 %", "music break") with a note.
 9. **QC**: export a 540p preview through Media Encoder (or capture frames), run `quality-check`; loudness −14 LUFS on export.

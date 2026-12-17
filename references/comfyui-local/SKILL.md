@@ -1,19 +1,19 @@
 ---
 name: comfyui-local
-description: Generate images, b-roll clips, upscales and background removals locally with ComfyUI on the user's own GPU — no credits. Use when a video needs a still, an illustration, a short b-roll shot, an upscale or a cut-out and stock/own footage does not fit, or when the user says "ComfyUI", "generiraj sliko/posnetek lokalno", "brez kreditov".
+description: Generate images, b-roll clips, upscales and background removals locally with ComfyUI on the user's own GPU — no credits. Use when a video needs a still, an illustration, a short b-roll shot, an upscale or a cut-out and stock/own footage does not fit, or when the user says "ComfyUI", "generate an image/shot locally", "without credits".
 ---
 
 # comfyui-local
 
-ComfyUI runs on the user's PC (portable build, `F:\ComfyUI`), server on `127.0.0.1:8188`. Claude submits workflows
+ComfyUI runs on the user's PC (portable build), server on `127.0.0.1:8188`. Claude submits workflows
 through the HTTP API with `scripts/comfy_run.py` — nothing leaves the machine and no paid credits are used.
 
 ## Start
-`F:\claude system\tools\START-COMFYUI.bat` (opens the server; the browser UI at http://127.0.0.1:8188 is optional).
+Run the `run_nvidia_gpu.bat` of the portable build (starts the server; the browser UI at http://127.0.0.1:8188 is optional).
 Check: `curl http://127.0.0.1:8188/system_stats` answers.
 
 ## Run a workflow
-1. In the UI: build/load a workflow → Workflow › **Export (API)** → save to `F:\claude system\00-SISTEM\comfy-workflows\<name>.json`.
+1. In the UI: build/load a workflow → Workflow › **Export (API)** → save to a `comfy-workflows/<name>.json` in your workspace.
 2. `python comfy_run.py <name>.json --out <project>\comfy --set 6.text="..." --set 3.seed=123`
 3. Outputs land in `--out`; log the prompt + seed next to them (`prompts.txt`) so a shot can be regenerated exactly.
 
@@ -25,7 +25,7 @@ Check: `curl http://127.0.0.1:8188/system_stats` answers.
 | image → video | same video models with a start frame | camera + one movement, like the AI b-roll rules |
 | upscale | Real-ESRGAN x2/x4 | for stills and b-roll |
 | cut-out | RMBG / BiRefNet | logos, products, people for graphics |
-Download models only after the user picks a use — each is several GB. Keep them under `F:\ComfyUI\...\models\`.
+Download models only after the user picks a use — each is several GB. Keep them under the `models` folder of your ComfyUI.
 
 ## Rules (same as for any AI media)
 - Own photos/footage first, stock second, generated last. Never generated text inside images — text is always code.

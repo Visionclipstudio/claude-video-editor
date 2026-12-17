@@ -1,6 +1,6 @@
 ---
 name: motion-inserts
-description: Put short motion-graphic scenes INTO a talking-head video to show what the speaker says — numbers counting up, bar/line graphs, steps, before/after, quotes, key words, timelines, checklists — in full-frame, half-screen (speaker stays visible) or picture-in-picture layout. Use when the brief asks for motion graphics in a talking video, when the speaker mentions a number, a comparison, a list, a process or a quote, or when the user says "prikaži graf", "dodaj grafiko", "motion grafike v video".
+description: Put short motion-graphic scenes INTO a talking-head video to show what the speaker says — numbers counting up, bar/line graphs, steps, before/after, quotes, key words, timelines, checklists — in full-frame, half-screen (speaker stays visible) or picture-in-picture layout. Use when the brief asks for motion graphics in a talking video, when the speaker mentions a number, a comparison, a list, a process or a quote, or when the user says "show a graph", "add a graphic", "motion graphics in the video".
 ---
 
 # motion-inserts
@@ -62,7 +62,7 @@ green bars, mono labels — technical explainers), `grid-blue` (white grid paper
 - Nothing grows from 0 (start at 0.6–0.9 scale / low opacity); expo/power ease-out, never linear on what the eye follows.
 - One accent colour, one hero move per scene, no glow/flare, no colour-shifting gradients.
 - Never zoom the A-roll while an insert is on screen. Inserts never overlap each other or other graphics; ≥ 3 s apart.
-- Sound: inserts are silent; with the `story-loop` profile add nothing, with `energija` a soft tick when a number lands.
+- Sound: inserts are silent; with the `story-loop` profile add nothing, with `energy` a soft tick when a number lands.
 
 ## Adding a new scene type
 Add a function to `SCENES` in `scripts/insert_template.html` (use `el()`, `px()`, `words()`, `tl` and `IN()`), add a demo

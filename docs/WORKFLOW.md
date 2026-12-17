@@ -15,7 +15,7 @@
 
 ## Sound profiles
 `story-loop` (one emotion per section, −21 dB under speech, music break before the key line) ·
-`energija` (one upbeat track, −18 dB, soft SFX on graphics) · `brez-glasbe` · `tonalni` (drone + in-key risers/hits).
+`energy` (one upbeat track, −18 dB, soft SFX on graphics) · `no-music` · `tonal` (drone + in-key risers/hits).
 
 ## Planning rules
 Announce → face, describe → show. One visual idea per sentence. Graphics ≥ 3 s, never overlapping.

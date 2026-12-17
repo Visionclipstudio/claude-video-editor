@@ -29,7 +29,7 @@ def _load_env():
 _load_env()
 
 if not os.environ.get("FAL_KEY"):
-    sys.exit("FAL_KEY ni nastavljen. Uporabnik naj zažene: setx FAL_KEY \"<ključ>\" in odpre nov terminal.")
+    sys.exit("FAL_KEY is not set. Run: setx FAL_KEY \"<key>\" and open a new terminal.")
 
 args = {"prompt": a.prompt, **json.loads(a.args)}
 if a.image:
@@ -45,7 +45,7 @@ for key in ("video", "image"):
 if not url and res.get("images"):
     url = res["images"][0]["url"]
 if not url:
-    print(json.dumps(res, indent=2)); sys.exit("V odgovoru ni URL-ja datoteke.")
+    print(json.dumps(res, indent=2)); sys.exit("No file URL in the response.")
 
 os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
 urllib.request.urlretrieve(url, a.out)
@@ -55,7 +55,7 @@ new = not os.path.exists(log)
 with open(log, "a", newline="", encoding="utf-8") as f:
     w = csv.writer(f)
     if new:
-        w.writerow(["cas", "model", "prompt", "datoteka"])
+        w.writerow(["time", "model", "prompt", "file"])
     w.writerow([datetime.datetime.now().isoformat(timespec="seconds"), a.model, a.prompt, os.path.basename(a.out)])
 
 print(json.dumps({"saved": a.out, "model": a.model}, ensure_ascii=False))

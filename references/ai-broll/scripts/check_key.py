@@ -6,4 +6,4 @@ if os.path.exists(p):
     for line in open(p, encoding="utf-8"):
         if line.strip().startswith("FAL_KEY="):
             k = line.strip().split("=", 1)[1].strip().strip("'\"")
-print("FAL_KEY:", "nastavljen" if k else "MANJKA", "| dolzina:", len(k), "| oblika id:secret:", ":" in k)
+print("FAL_KEY:", "set" if k else "MISSING", "| length:", len(k), "| id:secret format:", ":" in k)

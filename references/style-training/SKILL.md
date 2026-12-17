@@ -1,6 +1,6 @@
 ---
 name: style-training
-description: Teach Claude a whole editing style from many references (10–20 videos or a board of screenshots) and turn it into a reusable skill with a reference library — principles, design tokens, animation logic, where animations sit relative to the script. Use for "nauči se ta stil", "train a style", "make a skill from these videos". For one screenshot/reel use style-from-reference instead.
+description: Teach Claude a whole editing style from many references (10–20 videos or a board of screenshots) and turn it into a reusable skill with a reference library — principles, design tokens, animation logic, where animations sit relative to the script. Use for "learn this style", "train a style", "make a skill from these videos". For one screenshot/reel use style-from-reference instead.
 ---
 
 # style-training
