@@ -35,3 +35,6 @@ Rendered with HyperFrames (GSAP); AI collage images through the `ai-broll` skill
 - No recognisable real people in AI images without permission.
 
 Source: Sanji Nai-Chien, "I Made a $1,000 Vox Explainer in 30 Seconds With AI".
+
+## Variant: photoreal 3D "why X" explainer
+Same question-and-answer structure without the paper collage: dark background, photoreal 3D macro shots, word-by-word captions at the top, camera always moving, one visual hit at the answer. Recipe: `reel-formats` (format 1).
