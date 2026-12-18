@@ -65,6 +65,7 @@ For each note: go to that time, look at that region of the real frame, fix only 
 | premium commercial for a real business, with an independent critic loop | [business-motion-film](references/business-motion-film/SKILL.md) |
 | several elements moving together: order, overlap, what stays still | [choreograph](references/choreograph/SKILL.md) |
 | review motion that feels wrong / find the name of an effect | [review-animations](references/review-animations/SKILL.md), [animation-vocabulary](references/animation-vocabulary/SKILL.md) |
+| remake a reference video in the client's brand (launch film, phone UI, podcast cards) | [reference-remakes](references/reference-remakes/SKILL.md) |
 | motion design workflow (style → test → storyboard → final) | [motion-workflow](references/motion-workflow/SKILL.md) |
 | brief before a bigger job | [video-brief](references/video-brief/SKILL.md) |
 | learn a whole style from 10-20 references | [style-training](references/style-training/SKILL.md) |
