@@ -59,6 +59,7 @@ For each note: go to that time, look at that region of the real frame, fix only 
 | Vox-style explainer | [vox-explainer](references/vox-explainer/SKILL.md) |
 | graphics behind the speaker (real estate, tours) | [listing-reel](references/listing-reel/SKILL.md) |
 | 3D text / environments / tracked graphics in real footage | [tracked-3d-edits](references/tracked-3d-edits/SKILL.md) |
+| a 3D object as a graphic: logo, product, device, symbol (Blender, STL from Claude 3D Builds) | [3d-inserts](references/3d-inserts/SKILL.md) |
 | AI B-roll with cost control | [ai-broll](references/ai-broll/SKILL.md) |
 | sound design and music levels | [sound-profiles](references/sound-profiles/SKILL.md) |
 | paid-social ad creatives | [ad-creative](references/ad-creative/SKILL.md) |
